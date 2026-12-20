@@ -1,0 +1,36 @@
+name: Sync fork
+
+# Merges upstream master into this fork every day (and on demand), so the fork
+# keeps up while personal commits stay on top. A conflict fails the run visibly
+# instead of discarding anything.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-fork
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Merge upstream master
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/shahrukhmaniyar/Arcadune.git
+          git fetch upstream master
+          git merge upstream/master --no-edit
+          git push origin master
