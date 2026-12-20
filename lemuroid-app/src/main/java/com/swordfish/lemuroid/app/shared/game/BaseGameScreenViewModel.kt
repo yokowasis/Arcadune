@@ -208,24 +208,28 @@ class BaseGameScreenViewModel(
         )
 
     val loadingState = MutableStateFlow(false)
-    private val _frameSpeed = MutableStateFlow(1)
-    val frameSpeed: StateFlow<Int> = _frameSpeed.asStateFlow()
-    val fastForwardSteps: List<Int> =
+    private val _frameSpeed = MutableStateFlow(1.0)
+    val frameSpeed: StateFlow<Double> = _frameSpeed.asStateFlow()
+    val fastForwardSteps: List<Double> =
         if (fastForwardSupported) {
-            GameMenuContract.speedsUpTo(maxFrameSpeed).filter { it > 1 }
+            // Dots mark the whole speeds only; 1.25X, 1.5X and 1.75X share the first dot.
+            GameMenuContract.speedsUpTo(maxFrameSpeed).filter { it > 1.0 && it % 1.0 == 0.0 }
         } else {
             emptyList()
         }
     private val stateMutex = Mutex()
-    private var cachedLastFrameSpeed: Int? = null
+    private var cachedLastFrameSpeed: Double? = null
     private val touchMenuHidden = MutableStateFlow(false)
     private var fastForwardButtonPressed = false
     private var exitButtonPressed = false
 
     fun isFastForwardSupported(): Boolean = fastForwardSupported
 
-    fun fastForwardDotsActive(speed: Int): Int =
-        if (speed <= 1 || fastForwardSteps.isEmpty()) {
+    /** Emulated frames run since the process started, for the on-screen FPS readout. */
+    fun emulatedRunCount(): Long = retroGameView.retroGameView?.getEmulatedRunCount() ?: 0L
+
+    fun fastForwardDotsActive(speed: Double): Int =
+        if (speed <= 1.0 || fastForwardSteps.isEmpty()) {
             0
         } else {
             fastForwardSteps.count { it <= speed }.coerceIn(1, fastForwardSteps.size)
@@ -390,7 +394,7 @@ class BaseGameScreenViewModel(
             try {
                 rewind.clearAndDisable()
                 touchControls.cancelPendingInputs()
-                setFrameSpeed(1)
+                setFrameSpeed(1.0)
                 cheats.clearForHardcoreNow()
 
                 runCatching {
@@ -547,16 +551,16 @@ class BaseGameScreenViewModel(
     }
 
     /** Sets the game speed (1 is normal) and remembers the last fast one, which the button turns back on. */
-    fun setFrameSpeed(requested: Int) {
+    fun setFrameSpeed(requested: Double) {
         // Never above what this system's core survives (the N64 core crashes at 8X), and never < 1x slowdown.
         val speed = HardcorePolicy.clampFrameSpeed(requested, maxFrameSpeed)
         _frameSpeed.value = speed
         retroGameView.retroGameView?.frameSpeed = speed
-        if (speed > 1) {
+        if (speed > 1.0) {
             cachedLastFrameSpeed = speed
-            sharedPreferences.edit().putInt(
+            sharedPreferences.edit().putFloat(
                 GameMenuContract.PREF_LAST_FRAME_SPEED,
-                speed,
+                speed.toFloat(),
             ).apply()
         }
     }
@@ -567,9 +571,10 @@ class BaseGameScreenViewModel(
         val current = retroGameView.retroGameView?.frameSpeed ?: _frameSpeed.value
         val last =
             cachedLastFrameSpeed ?: sharedPreferences
-                .getInt(GameMenuContract.PREF_LAST_FRAME_SPEED, 2)
+                .getFloat(GameMenuContract.PREF_LAST_FRAME_SPEED, 2f)
+                .toDouble()
                 .also { cachedLastFrameSpeed = it }
-        setFrameSpeed(if (current > 1) 1 else last)
+        setFrameSpeed(if (current > 1.0) 1.0 else last)
     }
 
     /** Cycles through all supported speeds for this core (1x -> 2x -> 4x -> 6x -> 8x -> 1x). */

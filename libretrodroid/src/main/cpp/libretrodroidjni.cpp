@@ -676,7 +676,7 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setRumbleE
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setFrameSpeed(
     JNIEnv* env,
     jclass obj,
-    jint speed
+    jdouble speed
 ) {
     LibretroDroid::getInstance().setFrameSpeed(speed);
 }
@@ -745,6 +745,13 @@ JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getAudioDr
         jclass obj
 ) {
     return LibretroDroid::getInstance().getAudioDropoutCount();
+}
+
+JNIEXPORT jlong JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getEmulatedRunCount(
+        JNIEnv* env,
+        jclass obj
+) {
+    return LibretroDroid::getInstance().getEmulatedRunCount();
 }
 
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setScreenRegions(

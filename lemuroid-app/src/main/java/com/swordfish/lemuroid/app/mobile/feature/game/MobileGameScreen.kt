@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -108,7 +109,9 @@ import gg.padkit.PadKitScope
 import gg.padkit.config.HapticFeedbackType
 import gg.padkit.inputstate.InputState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -547,8 +550,42 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
         // No loading ring: saving and loading are quick, and the controls stay in view.
         if (!isLoading && !editingControls.value) {
             RetroAchievementsOverlay()
+            // Real emulated speed, so a fast-forward speed can be checked: 1.5X of a 60 fps game reads ~90.
+            EmulatedFpsOverlay(viewModel)
         }
     }
+}
+
+@Composable
+private fun BoxScope.EmulatedFpsOverlay(viewModel: BaseGameScreenViewModel) {
+    var fps by remember { mutableStateOf(0.0) }
+    LaunchedEffect(viewModel) {
+        var lastCount = viewModel.emulatedRunCount()
+        var lastNanos = System.nanoTime()
+        while (true) {
+            delay(1000)
+            val count = viewModel.emulatedRunCount()
+            val now = System.nanoTime()
+            val elapsed = now - lastNanos
+            if (elapsed > 0) {
+                fps = (count - lastCount) * 1_000_000_000.0 / elapsed
+            }
+            lastCount = count
+            lastNanos = now
+        }
+    }
+    Text(
+        text = String.format(Locale.US, "%.1f FPS", fps),
+        modifier =
+            Modifier
+                .align(Alignment.TopStart)
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                .padding(12.dp)
+                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+        color = Color.White,
+        style = MaterialTheme.typography.labelSmall,
+    )
 }
 
 /**

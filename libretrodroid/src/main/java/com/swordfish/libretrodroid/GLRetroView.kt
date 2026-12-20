@@ -57,7 +57,10 @@ class GLRetroView(
     /** How many times the sound ran dry since the game started: it climbs fast when the phone cannot keep up. */
     fun getAudioDropoutCount(): Int = LibretroDroid.getAudioDropoutCount()
 
-    var frameSpeed: Int by Delegates.observable(1) { _, _, value ->
+    /** Emulated frames run since the process started; sample it to measure the real game speed. */
+    fun getEmulatedRunCount(): Long = LibretroDroid.getEmulatedRunCount()
+
+    var frameSpeed: Double by Delegates.observable(1.0) { _, _, value ->
         LibretroDroid.setFrameSpeed(value)
     }
 

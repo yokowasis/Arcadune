@@ -33,25 +33,26 @@ object GameMenuHelper {
     fun setupFastForwardOption(
         activity: Activity?,
         screen: PreferenceScreen,
-        frameSpeed: Int,
+        frameSpeed: Double,
         fastForwardSupported: Boolean,
         maxFrameSpeed: Int = 8,
     ) {
         val preference = screen.findPreference<ListPreference>(FAST_FORWARD) ?: return
         preference.isVisible = fastForwardSupported
-        val speeds = listOf(1, 2, 4, 6, 8).filter { it == 1 || it <= maxFrameSpeed }
-        val safeSpeed = if (frameSpeed in speeds) frameSpeed else speeds.lastOrNull() ?: 1
+        val speeds = GameMenuContract.speedsUpTo(maxFrameSpeed)
+        val safeSpeed = if (frameSpeed in speeds) frameSpeed else speeds.lastOrNull() ?: 1.0
         val offLabel = screen.context.getString(R.string.game_menu_fast_forward_off)
-        preference.entries = speeds.map { if (it == 1) offLabel else "${it}X" }.toTypedArray()
+        preference.entries =
+            speeds.map { if (it == 1.0) offLabel else GameMenuContract.formatSpeed(it) }.toTypedArray()
         preference.entryValues = speeds.map { it.toString() }.toTypedArray()
         preference.setValue(safeSpeed.toString())
-        preference.summary = if (safeSpeed > 1) "${safeSpeed}X" else null
+        preference.summary = if (safeSpeed > 1.0) GameMenuContract.formatSpeed(safeSpeed) else null
         preference.setOnPreferenceChangeListener { _, newValue ->
             val resultIntent =
                 Intent().apply {
                     putExtra(
                         GameMenuContract.RESULT_FRAME_SPEED,
-                        (newValue as String).toInt(),
+                        (newValue as String).toDouble(),
                     )
                 }
             setResultAndFinish(activity, resultIntent)

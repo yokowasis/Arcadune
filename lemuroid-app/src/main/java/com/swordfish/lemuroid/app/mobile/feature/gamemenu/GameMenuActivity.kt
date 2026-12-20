@@ -95,7 +95,7 @@ class GameMenuActivity : RetrogradeComponentActivity() {
         val audioEnabled: Boolean,
         val fastForwardSupported: Boolean,
         val fastForwardEnabled: Boolean,
-        val frameSpeed: Int,
+        val frameSpeed: Double,
         val maxFrameSpeed: Int,
         val startRoute: String?,
         val numDisks: Int,
@@ -147,7 +147,7 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                 fastForwardEnabled =
                     extras?.getBoolean(GameMenuContract.EXTRA_FAST_FORWARD, false) ?: false,
                 frameSpeed =
-                    extras?.getInt(GameMenuContract.EXTRA_FRAME_SPEED, 1) ?: 1,
+                    extras?.getDouble(GameMenuContract.EXTRA_FRAME_SPEED, 1.0) ?: 1.0,
                 maxFrameSpeed =
                     extras?.getInt(GameMenuContract.EXTRA_MAX_FRAME_SPEED, 8) ?: 8,
                 startRoute =

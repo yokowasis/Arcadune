@@ -31,18 +31,25 @@ object GameMenuContract {
     const val PREF_LAST_FRAME_SPEED = "arcadune_last_frame_speed"
     const val PREF_FAST_FORWARD_AUDIO_MODE = "arcadune_ff_audio_mode"
 
-    /** The speeds fast-forward can run at: normal, then 2X, 4X, 6X and 8X. */
-    val FRAME_SPEEDS = intArrayOf(1, 2, 4, 6, 8)
+    /** The speeds fast-forward can run at: normal, then fractional steps, 2X, 4X, 6X and 8X. */
+    val FRAME_SPEEDS = doubleArrayOf(1.0, 1.25, 1.5, 1.75, 2.0, 4.0, 6.0, 8.0)
 
     /** The speeds a system can use, up to [max] (some emulator cores crash above a certain speed). */
-    fun speedsUpTo(max: Int): List<Int> = FRAME_SPEEDS.filter { it <= max }
+    fun speedsUpTo(max: Int): List<Double> = FRAME_SPEEDS.filter { it <= max }
 
-    /** The next speed after [current]: 2X, 4X, 6X, 8X (up to [max]), then back to normal. */
+    /** The next speed after [current]: 1.5X, 2X, 4X, 6X, 8X (up to [max]), then back to normal. */
     fun nextFrameSpeed(
-        current: Int,
+        current: Double,
         max: Int = 8,
-    ): Int {
+    ): Double {
         val speeds = speedsUpTo(max)
         return speeds.firstOrNull { it > current } ?: speeds.first()
     }
+
+    /** "2X", "1.5X": whole speeds without a pointless decimal. */
+    fun formatSpeed(speed: Double): String =
+        when {
+            speed % 1.0 == 0.0 -> "${speed.toInt()}X"
+            else -> "${speed}X"
+        }
 }

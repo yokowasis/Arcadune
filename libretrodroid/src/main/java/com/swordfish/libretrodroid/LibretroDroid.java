@@ -114,7 +114,7 @@ public class LibretroDroid {
     public static native void reset();
 
     public static native void setRumbleEnabled(boolean enabled);
-    public static native void setFrameSpeed(int speed);
+    public static native void setFrameSpeed(double speed);
     public static native void setFastForwardAudioMode(int mode);
     public static native void setAudioEnabled(boolean enabled);
     public static native void setShaderConfig(GLRetroShader shader);
@@ -125,6 +125,7 @@ public class LibretroDroid {
 
     /** How many times the sound ran dry since the game started: it climbs fast when the phone cannot keep up. */
     public static native int getAudioDropoutCount();
+    public static native long getEmulatedRunCount();
 
     // Sound filters for setAudioFilter (they match Audio::FILTER_ in audio.h).
     public static final int AUDIO_FILTER_OFF = 0;

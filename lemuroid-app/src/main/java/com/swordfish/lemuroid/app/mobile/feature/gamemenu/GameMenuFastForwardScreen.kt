@@ -54,9 +54,9 @@ import com.swordfish.libretrodroid.GLRetroView
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GameMenuFastForwardScreen(
-    currentSpeed: Int,
+    currentSpeed: Double,
     maxSpeed: Int,
-    onPick: (Int) -> Unit,
+    onPick: (Double) -> Unit,
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { SharedPreferencesHelper.getSharedPreferences(context.applicationContext) }
@@ -105,9 +105,9 @@ fun GameMenuFastForwardScreen(
                 ) {
                     speeds.forEach { speed ->
                         MenuTile(
-                            text = if (speed == 1) stringResource(R.string.game_menu_fast_forward_off) else "${speed}X",
+                            text = if (speed == 1.0) stringResource(R.string.game_menu_fast_forward_off) else GameMenuContract.formatSpeed(speed),
                             icon =
-                                if (speed == 1) {
+                                if (speed == 1.0) {
                                     rememberVectorPainter(Icons.Filled.PlayArrow)
                                 } else {
                                     painterResource(R.drawable.ic_menu_fast_forward)

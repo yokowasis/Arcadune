@@ -326,7 +326,7 @@
     <string name="game_menu_edit_touch_controls">Edit Controls</string>
     <string name="game_menu_mute_audio">Mute</string>
     <string name="game_menu_fast_forward">Fast-Forward</string>
-    <string name="game_menu_fast_forward_speed">Fast-Forward %1$dX</string>
+    <string name="game_menu_fast_forward_speed">Fast-Forward %1$s</string>
     <string name="game_menu_fast_forward_off">Off</string>
     <string name="game_menu_fast_forward_pick">Choose a speed</string>
     <string name="game_menu_change_disk_disk">Disk %1$s</string>

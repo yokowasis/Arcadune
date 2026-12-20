@@ -332,11 +332,11 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 this.putExtra(GameMenuContract.EXTRA_MAX_FRAME_SPEED, system.maxFrameSpeed)
                 this.putExtra(
                     GameMenuContract.EXTRA_FAST_FORWARD,
-                    (baseGameScreenViewModel.retroGameView.retroGameView?.frameSpeed ?: 1) > 1,
+                    (baseGameScreenViewModel.retroGameView.retroGameView?.frameSpeed ?: 1.0) > 1.0,
                 )
                 this.putExtra(
                     GameMenuContract.EXTRA_FRAME_SPEED,
-                    baseGameScreenViewModel.retroGameView.retroGameView?.frameSpeed ?: 1,
+                    baseGameScreenViewModel.retroGameView.retroGameView?.frameSpeed ?: 1.0,
                 )
                 this.putExtra(GameMenuContract.EXTRA_CURRENT_TILT_CONFIG, currentTiltConfiguration)
                 startRoute?.let { this.putExtra(GameMenuContract.EXTRA_START_ROUTE, it) }
@@ -619,10 +619,10 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                         GameMenuContract.RESULT_ENABLE_FAST_FORWARD,
                         false,
                     )
-                baseGameScreenViewModel.setFrameSpeed(if (fastForwardEnabled) 2 else 1)
+                baseGameScreenViewModel.setFrameSpeed(if (fastForwardEnabled) 2.0 else 1.0)
             }
             if (data?.hasExtra(GameMenuContract.RESULT_FRAME_SPEED) == true) {
-                baseGameScreenViewModel.setFrameSpeed(data.getIntExtra(GameMenuContract.RESULT_FRAME_SPEED, 1))
+                baseGameScreenViewModel.setFrameSpeed(data.getDoubleExtra(GameMenuContract.RESULT_FRAME_SPEED, 1.0))
             }
             if (data?.getBooleanExtra(GameMenuContract.RESULT_EDIT_TOUCH_CONTROLS, false) == true) {
                 baseGameScreenViewModel.showEditControls(true)

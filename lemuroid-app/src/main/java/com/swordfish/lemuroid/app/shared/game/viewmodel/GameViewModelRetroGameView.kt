@@ -376,7 +376,7 @@ class GameViewModelRetroGameView(
             if (window.size > SLOW_CHECK_WINDOW_STEPS + 1) window.removeFirst()
             val dropouts = window.last() - window.first()
             val windowFull = window.size > SLOW_CHECK_WINDOW_STEPS
-            if (windowFull && dropouts >= SLOW_CHECK_DROPOUTS && retroGameView.frameSpeed == 1) {
+            if (windowFull && dropouts >= SLOW_CHECK_DROPOUTS && retroGameView.frameSpeed == 1.0) {
                 val value = raisedResolution(setting)
                 if (value != null) {
                     slowResolutionHintShown = true

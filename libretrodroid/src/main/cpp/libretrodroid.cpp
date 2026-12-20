@@ -410,7 +410,8 @@ void LibretroDroid::create(
     immersiveModeEnabled = GLESVersion >= 3 && immersiveModeConfig.has_value();
     this->immersiveModeConfig = immersiveModeConfig.value_or(ImmersiveMode::Config{});
     audioEnabled = true;
-    frameSpeed = 1;
+    frameSpeed = 1.0;
+    frameSpeedCarry = 0.0;
     screenRegions.clear();
 
     coreSoFilePath_ = soFilePath;
@@ -744,12 +745,15 @@ void LibretroDroid::step() {
     // frames that are due, and each run moves it ahead by the frames it covers (2 for a game drawing at 30 fps). A run
     // is due once the game is half a frame behind: a 30 fps game then runs exactly every other refresh, showing each
     // picture twice, as on the console.
-    const bool soundPacing = soundPaced && frameSpeed == 1 && contentSampleRate > 0 && contentFps > 0;
+    const bool soundPacing = soundPaced && frameSpeed == 1.0 && contentSampleRate > 0 && contentFps > 0;
     if (soundPacing) {
         soundAheadFrames = std::max(soundAheadFrames - frames, -MAX_FRAMES_BEHIND);
     }
 
-    const size_t totalRuns = frames * frameSpeed;
+    // Fractional speeds (1.5x) average out over several steps: run the whole part now and carry the rest.
+    const double targetRuns = frames * frameSpeed + frameSpeedCarry;
+    const size_t totalRuns = std::max<size_t>(1, static_cast<size_t>(targetRuns));
+    frameSpeedCarry = targetRuns - static_cast<double>(totalRuns);
     for (size_t i = 0; i < totalRuns; i++) {
         if (soundPacing && soundAheadFrames > -0.5) break;
 
@@ -758,6 +762,7 @@ void LibretroDroid::step() {
         // Fast-forward: only the last frame of the batch is drawn, the others are run and thrown away.
         skipVideoFrame = (i + 1 < totalRuns);
         core->retro_run();
+        emulatedRunCount.fetch_add(1, std::memory_order_relaxed);
         Achievements::getInstance().stepFrame(Environment::getInstance().getMemoryMap());
 
         long long runSound = soundFramesProduced.load() - soundBefore;
@@ -850,9 +855,10 @@ bool LibretroDroid::isRumbleEnabled() const {
     return rumbleEnabled;
 }
 
-void LibretroDroid::setFrameSpeed(unsigned int speed) {
+void LibretroDroid::setFrameSpeed(double speed) {
     std::lock_guard<std::mutex> lock(coreLock);
-    frameSpeed = std::max(1u, speed);
+    frameSpeed = std::max(1.0, speed);
+    frameSpeedCarry = 0.0;
     updateAudioSampleRateMultiplier();
 }
 
@@ -1184,7 +1190,7 @@ bool LibretroDroid::performCleanHardcoreRestartLocked() {
 
     try {
         core->retro_cheat_reset();
-        frameSpeed = std::max(1u, frameSpeed);
+        frameSpeed = std::max(1.0, frameSpeed);
         updateAudioSampleRateMultiplier();
         if (input) {
             input->clearAll();
@@ -1326,6 +1332,10 @@ void LibretroDroid::setAudioFilter(int mode) {
 
 int LibretroDroid::getAudioDropoutCount() {
     return audio ? audio->getDropoutCount() : 0;
+}
+
+long long LibretroDroid::getEmulatedRunCount() {
+    return emulatedRunCount.load(std::memory_order_relaxed);
 }
 
 void LibretroDroid::setAspectRatioOverride(float ratio) {

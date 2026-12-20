@@ -35,7 +35,7 @@ class HardcoreComplianceRegressionTest {
         var activeCheats: MutableList<String> = mutableListOf()
         var rewindFramesBuffered: Int = 0
         var pendingLatchedButtons: MutableSet<Int> = mutableSetOf()
-        var frameSpeed: Int = 1
+        var frameSpeed: Double = 1.0
         var loadedSaveStateBytes: ByteArray? = null
         var savedSlotStateBytes: ByteArray? = null
         var cleanBootCount: Int = 0
@@ -271,11 +271,11 @@ class HardcoreComplianceRegressionTest {
         assertFalse(HardcorePolicy.canUseDebuggerOrScriptPlayback(hardcoreActive = true))
 
         // Speed clamping blocks 0x/negative slowdown while keeping documented fast-forward (>= 1x) available!
-        assertEquals(1, HardcorePolicy.clampFrameSpeed(0, maxSpeed = 8))
-        assertEquals(1, HardcorePolicy.clampFrameSpeed(-2, maxSpeed = 8))
-        assertEquals(1, HardcorePolicy.clampFrameSpeed(1, maxSpeed = 8))
-        assertEquals(4, HardcorePolicy.clampFrameSpeed(4, maxSpeed = 8))
-        assertEquals(6, HardcorePolicy.clampFrameSpeed(10, maxSpeed = 6))
+        assertEquals(1.0, HardcorePolicy.clampFrameSpeed(0.0, maxSpeed = 8), 0.0)
+        assertEquals(1.0, HardcorePolicy.clampFrameSpeed(-2.0, maxSpeed = 8), 0.0)
+        assertEquals(1.0, HardcorePolicy.clampFrameSpeed(1.0, maxSpeed = 8), 0.0)
+        assertEquals(4.0, HardcorePolicy.clampFrameSpeed(4.0, maxSpeed = 8), 0.0)
+        assertEquals(6.0, HardcorePolicy.clampFrameSpeed(10.0, maxSpeed = 6), 0.0)
 
         // Pause anti-abuse cooldown from rc_client_can_pause:
         assertFalse(HardcorePolicy.canPause(hardcoreActive = true, remainingCooldownFrames = 90))

@@ -132,7 +132,7 @@ public:
     bool isRumbleEnabled() const;
     void handleRumbleUpdates(const std::function<void(int, float, float)> &handler);
 
-    void setFrameSpeed(unsigned int speed);
+    void setFrameSpeed(double speed);
     void setFastForwardAudioMode(int mode);
 
     void setAudioEnabled(bool enabled);
@@ -144,6 +144,8 @@ public:
     void setAspectRatioOverride(float ratio);
     void setAudioFilter(int mode);
     int getAudioDropoutCount();
+    // Emulated frames run since the process started; the app samples it to show the real speed.
+    long long getEmulatedRunCount();
     void setScreenRegions(const std::vector<VideoLayout::ScreenRegion>& regions);
     void setImmersiveBackgroundVisible(bool visible);
 
@@ -198,7 +200,9 @@ protected:
     static void callback_retro_set_input_poll();
 
 private:
-    unsigned int frameSpeed = 1;
+    double frameSpeed = 1.0;
+    // Fractional part of a speed like 1.5x, carried to the next step so the average is exact.
+    double frameSpeedCarry = 0.0;
     bool skipVideoFrame = false;
     int fastForwardAudioMode = Audio::FF_AUDIO_KEEP_PITCH;
     bool audioEnabled = true;
@@ -219,6 +223,7 @@ private:
 
     // Pacing by sound (see updateSoundPacingLocked).
     std::atomic<long long> soundFramesProduced { 0 };
+    std::atomic<long long> emulatedRunCount { 0 };
     bool soundPaced = false;
     long long paceWindowRuns = 0;
     long long paceWindowSound = 0;

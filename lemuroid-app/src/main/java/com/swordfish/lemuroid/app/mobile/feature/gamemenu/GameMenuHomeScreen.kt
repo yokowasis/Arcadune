@@ -263,13 +263,16 @@ fun GameMenuHomeScreen(
                         }
                         if (gameMenuRequest.fastForwardSupported) {
                             MenuTile(
-                                if (gameMenuRequest.frameSpeed > 1) {
-                                    stringResource(R.string.game_menu_fast_forward_speed, gameMenuRequest.frameSpeed)
+                                if (gameMenuRequest.frameSpeed > 1.0) {
+                                    stringResource(
+                                        R.string.game_menu_fast_forward_speed,
+                                        GameMenuContract.formatSpeed(gameMenuRequest.frameSpeed),
+                                    )
                                 } else {
                                     stringResource(R.string.game_menu_fast_forward)
                                 },
                                 painterResource(R.drawable.ic_menu_fast_forward),
-                                selected = gameMenuRequest.frameSpeed > 1,
+                                selected = gameMenuRequest.frameSpeed > 1.0,
                             ) {
                                 navController.navigateToRoute(GameMenuRoute.FAST_FORWARD)
                             }

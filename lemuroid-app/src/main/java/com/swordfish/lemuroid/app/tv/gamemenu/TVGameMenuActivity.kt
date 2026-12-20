@@ -61,7 +61,7 @@ class TVGameMenuActivity : TVBaseSettingsActivity() {
                     ?: throw InvalidParameterException("Missing EXTRA_AUDIO_ENABLED")
 
             val frameSpeed =
-                intent.extras?.getInt(GameMenuContract.EXTRA_FRAME_SPEED)
+                intent.extras?.getDouble(GameMenuContract.EXTRA_FRAME_SPEED)
                     ?: throw InvalidParameterException("Missing EXTRA_FRAME_SPEED")
 
             val fastForwardSupported =
@@ -112,7 +112,7 @@ class TVGameMenuActivity : TVBaseSettingsActivity() {
         private val numDisks: Int,
         private val currentDisk: Int,
         private val audioEnabled: Boolean,
-        private val frameSpeed: Int,
+        private val frameSpeed: Double,
         private val fastForwardSupported: Boolean,
         private val maxFrameSpeed: Int = 8,
     ) : BaseSettingsFragmentWrapper() {

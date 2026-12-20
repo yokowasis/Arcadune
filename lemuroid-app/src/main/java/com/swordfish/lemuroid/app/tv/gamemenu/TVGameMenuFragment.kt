@@ -37,7 +37,7 @@ class TVGameMenuFragment(
     private val numDisks: Int,
     private val currentDisk: Int,
     private val audioEnabled: Boolean,
-    private val frameSpeed: Int,
+    private val frameSpeed: Double,
     private val fastForwardSupported: Boolean,
     private val maxFrameSpeed: Int = 8,
 ) : LeanbackPreferenceFragmentCompat() {

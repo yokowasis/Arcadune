@@ -134,11 +134,11 @@ object HardcorePolicy {
      * freeze, and negative reverse stepping are strictly clamped out in all modes.
      */
     fun clampFrameSpeed(
-        requestedSpeed: Int,
+        requestedSpeed: Double,
         maxSpeed: Int = Int.MAX_VALUE,
-    ): Int {
-        val safeMax = maxSpeed.coerceAtLeast(1)
-        return requestedSpeed.coerceIn(1, safeMax)
+    ): Double {
+        val safeMax = maxSpeed.coerceAtLeast(1).toDouble()
+        return requestedSpeed.coerceIn(1.0, safeMax)
     }
 
     fun canSlowdown(hardcoreActive: Boolean): Boolean = false
