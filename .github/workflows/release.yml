@@ -1,0 +1,124 @@
+name: Release
+
+# Builds the Lite and Full APKs. Pushing a tag like v1.3.0 also publishes a GitHub
+# release with both APKs attached; a manual run only builds and keeps the artifacts.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version name for the APK (default dev-<run number>)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Optional signing key. Without these secrets the release APKs are signed with the
+  # debug key checked into the repository, which still installs and updates fine.
+  KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      # The cores submodule contains symlinks with empty targets, which Linux cannot
+      # create, so check symlinks out as plain files and then copy each link target
+      # over its placeholder (the Linux equivalent of scripts/fix-bundled-cores.ps1).
+      - name: Checkout submodules and repair core symlinks
+        run: |
+          git config --global core.symlinks false
+          git submodule update --init --recursive
+
+          find lemuroid-cores/bundled-cores/src/main/jniLibs -name '*.so' | while read -r file; do
+            size=$(stat -c%s "$file")
+            if [ "$size" -eq 0 ] || [ "$size" -gt 1000 ]; then continue; fi
+            target=$(cat "$file")
+            target_path="$(dirname "$file")/$target"
+            if [ -f "$target_path" ]; then
+              cp -f "$target_path" "$file"
+            else
+              echo "Missing target '$target' for $file" >&2
+              exit 1
+            fi
+          done
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Install Android NDK and CMake
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "ndk;26.3.11579264" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Restore release keystore
+        if: env.KEYSTORE_BASE64 != ''
+        run: echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+
+      - name: Write keystore.properties
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          cat > keystore.properties <<EOF
+          storeFile=release.jks
+          keyAlias=$KEY_ALIAS
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Build APKs
+        run: |
+          VERSION_NAME="${{ github.event.inputs.version }}"
+          if [ -z "$VERSION_NAME" ]; then
+            if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+              VERSION_NAME="${GITHUB_REF_NAME#v}"
+            else
+              VERSION_NAME="dev-${GITHUB_RUN_NUMBER}"
+            fi
+          fi
+          VERSION_CODE=$((272 + GITHUB_RUN_NUMBER))
+          ./gradlew --no-daemon \
+            :lemuroid-app:assembleFreeDynamicRelease \
+            :lemuroid-app:assembleFreeBundleRelease \
+            -PappVersionName="$VERSION_NAME" -PappVersionCode="$VERSION_CODE"
+
+      - name: Keep APKs as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcadune-apks
+          path: |
+            lemuroid-app/build/outputs/apk/freeDynamic/release/Arcadune.apk
+            lemuroid-app/build/outputs/apk/freeBundle/release/Arcadune-full.apk
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "lemuroid-app/build/outputs/apk/freeDynamic/release/Arcadune.apk" \
+            "lemuroid-app/build/outputs/apk/freeBundle/release/Arcadune-full.apk" \
+            --title "$GITHUB_REF_NAME" --generate-notes

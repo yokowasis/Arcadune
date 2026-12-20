@@ -35,8 +35,8 @@ val raServerHost =
 android {
     ndkVersion = "26.3.11579264"
     defaultConfig {
-        versionCode = 272
-        versionName = "1.2.0"
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 272
+        versionName = (project.findProperty("appVersionName") as String?) ?: "1.2.0"
         applicationId = "io.github.yokowasis.arcadune"
         buildConfigField("Boolean", "RA_HARDCORE_APPROVED", raHardcoreApproved.toString())
         buildConfigField("String", "RA_SERVER_HOST", "\"${raServerHost.replace("\"", "")}\"")
