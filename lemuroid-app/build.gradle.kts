@@ -37,7 +37,7 @@ android {
     defaultConfig {
         versionCode = 272
         versionName = "1.2.0"
-        applicationId = "io.github.shahrukhmaniyar.arcadune"
+        applicationId = "io.github.yokowasis.arcadune"
         buildConfigField("Boolean", "RA_HARDCORE_APPROVED", raHardcoreApproved.toString())
         buildConfigField("String", "RA_SERVER_HOST", "\"${raServerHost.replace("\"", "")}\"")
 
